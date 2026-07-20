@@ -69,6 +69,21 @@
             color: white;
         }
 
+        .tab-button.anpan {
+            background: linear-gradient(135deg, #e8935a 0%, #c8773a 100%);
+            color: white;
+        }
+
+        .tab-button.dokin {
+            background: linear-gradient(135deg, #ffb74d 0%, #ef6c00 100%);
+            color: white;
+        }
+
+        .tab-button.kokin {
+            background: linear-gradient(135deg, #64b5f6 0%, #1565c0 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -106,6 +121,9 @@
         <button class="tab-button orange" data-color="orange">オレンジ</button>
         <button class="tab-button yellow" data-color="yellow">黄色</button>
         <button class="tab-button blue" data-color="blue">青</button>
+        <button class="tab-button anpan" data-color="anpan">🍞</button>
+        <button class="tab-button dokin" data-color="dokin">💕</button>
+        <button class="tab-button kokin" data-color="kokin">💙</button>
     </div>
 
     <div class="clock-container">
@@ -272,10 +290,379 @@
             ctx.stroke();
         }
 
+        function drawAnpanClock() {
+            const cx = centerX, cy = centerY, r = radius - 10;
+
+            // 顔（パン色）
+            ctx.fillStyle = '#e8a870';
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 外枠（こんがり焼き色）
+            ctx.strokeStyle = '#c8773a';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            // おでこのふくらみ（上部）
+            ctx.fillStyle = '#d4874e';
+            ctx.beginPath();
+            ctx.arc(cx, cy - r * 0.6, r * 0.55, Math.PI, 0);
+            ctx.fill();
+
+            // 数字（時計インデックス）
+            ctx.font = 'bold 20px Arial';
+            ctx.fillStyle = '#6b3a1f';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 1; i <= 12; i++) {
+                const angle = (i * 30 * Math.PI) / 180;
+                const x = cx + (r - 48) * Math.sin(angle);
+                const y = cy - (r - 48) * Math.cos(angle);
+                ctx.fillText(i.toString(), x, y);
+            }
+
+            // 眉毛
+            ctx.strokeStyle = '#4a2200';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx - 65, cy - 72);
+            ctx.quadraticCurveTo(cx - 45, cy - 82, cx - 25, cy - 72);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx + 25, cy - 72);
+            ctx.quadraticCurveTo(cx + 45, cy - 82, cx + 65, cy - 72);
+            ctx.stroke();
+
+            // 目（白目）
+            ctx.fillStyle = 'white';
+            ctx.beginPath(); ctx.ellipse(cx - 45, cy - 40, 22, 26, 0, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + 45, cy - 40, 22, 26, 0, 0, 2 * Math.PI); ctx.fill();
+
+            // 目（黒目）
+            ctx.fillStyle = '#1a1a1a';
+            ctx.beginPath(); ctx.arc(cx - 43, cy - 38, 13, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 47, cy - 38, 13, 0, 2 * Math.PI); ctx.fill();
+
+            // 目（ハイライト）
+            ctx.fillStyle = 'white';
+            ctx.beginPath(); ctx.arc(cx - 48, cy - 43, 4, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 42, cy - 43, 4, 0, 2 * Math.PI); ctx.fill();
+
+            // 赤いほっぺ
+            ctx.fillStyle = 'rgba(230, 80, 60, 0.75)';
+            ctx.beginPath(); ctx.ellipse(cx - 72, cy + 10, 28, 22, -0.2, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + 72, cy + 10, 28, 22, 0.2, 0, 2 * Math.PI); ctx.fill();
+
+            // 鼻
+            ctx.fillStyle = '#c8773a';
+            ctx.beginPath(); ctx.ellipse(cx, cy - 10, 12, 10, 0, 0, 2 * Math.PI); ctx.fill();
+
+            // 口（笑顔）
+            ctx.strokeStyle = '#6b3a1f';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(cx, cy + 15, 35, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHand((( hours + minutes / 60) * 30 * Math.PI) / 180, r * 0.42, 8,  '#6b3a1f');
+            drawHand(((minutes + totalSec / 60) *  6 * Math.PI) / 180, r * 0.60, 6,  '#8b4513');
+            drawHand((totalSec * 6 * Math.PI) / 180,                   r * 0.72, 2,  '#e53935');
+
+            // 中央の点
+            ctx.fillStyle = '#6b3a1f';
+            ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#c8773a';
+        }
+
+        function drawHeart(x, y, size) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + size * 0.3);
+            ctx.bezierCurveTo(x, y, x - size, y, x - size, y + size * 0.4);
+            ctx.bezierCurveTo(x - size, y + size * 0.9, x, y + size * 1.3, x, y + size * 1.3);
+            ctx.bezierCurveTo(x, y + size * 1.3, x + size, y + size * 0.9, x + size, y + size * 0.4);
+            ctx.bezierCurveTo(x + size, y, x, y, x, y + size * 0.3);
+            ctx.fill();
+        }
+
+        function drawDokinClock() {
+            const cx = centerX, cy = centerY, r = radius - 10;
+
+            // 顔（オレンジ）
+            ctx.fillStyle = '#ffe0b2';
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 外枠（濃いオレンジ）
+            ctx.strokeStyle = '#ef6c00';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            // 頭のツノ（左右のふくらみ）
+            ctx.fillStyle = '#ef6c00';
+            ctx.beginPath();
+            ctx.arc(cx - 70, cy - r + 30, 38, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(cx + 70, cy - r + 30, 38, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // ツノのハート
+            ctx.fillStyle = '#ffcc80';
+            drawHeart(cx - 82, cy - r - 5, 14);
+            drawHeart(cx + 58, cy - r - 5, 14);
+
+            // 数字
+            ctx.font = 'bold 18px Arial';
+            ctx.fillStyle = '#6d3200';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 1; i <= 12; i++) {
+                const angle = (i * 30 * Math.PI) / 180;
+                const x = cx + (r - 48) * Math.sin(angle);
+                const y = cy - (r - 48) * Math.cos(angle);
+                ctx.fillText(i.toString(), x, y);
+            }
+
+            // 目（白目・大きめ）
+            ctx.fillStyle = 'white';
+            ctx.beginPath(); ctx.ellipse(cx - 48, cy - 35, 24, 28, -0.1, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + 48, cy - 35, 24, 28, 0.1, 0, 2 * Math.PI); ctx.fill();
+
+            // 目（黒目）
+            ctx.fillStyle = '#1a1a1a';
+            ctx.beginPath(); ctx.arc(cx - 46, cy - 33, 14, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 50, cy - 33, 14, 0, 2 * Math.PI); ctx.fill();
+
+            // ハイライト
+            ctx.fillStyle = 'white';
+            ctx.beginPath(); ctx.arc(cx - 52, cy - 39, 5, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 44, cy - 39, 5, 0, 2 * Math.PI); ctx.fill();
+
+            // まつ毛（長め・上向き）
+            ctx.strokeStyle = '#1a1a1a';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            const lashesL = [[-68, -62, -80, -80], [-58, -64, -65, -85], [-46, -63, -48, -86], [-35, -60, -30, -78]];
+            const lashesR = [[cx*2 - -68, -62, cx*2 - -80, -80], [cx*2 - -58, -64, cx*2 - -65, -85], [cx*2 - -46, -63, cx*2 - -48, -86], [cx*2 - -35, -60, cx*2 - -30, -78]];
+            for (const [x1, y1, x2, y2] of lashesL) {
+                ctx.beginPath();
+                ctx.moveTo(cx + x1, cy + y1);
+                ctx.lineTo(cx + x2, cy + y2);
+                ctx.stroke();
+            }
+            // 右まつ毛
+            const lashDataR = [[28, -62, 40, -80], [40, -64, 45, -85], [52, -63, 58, -86], [62, -60, 72, -78]];
+            for (const [x1, y1, x2, y2] of lashDataR) {
+                ctx.beginPath();
+                ctx.moveTo(cx + x1, cy + y1);
+                ctx.lineTo(cx + x2, cy + y2);
+                ctx.stroke();
+            }
+
+            // 眉毛
+            ctx.strokeStyle = '#6d3200';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 68, cy - 72);
+            ctx.quadraticCurveTo(cx - 46, cy - 85, cx - 24, cy - 70);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx + 24, cy - 70);
+            ctx.quadraticCurveTo(cx + 46, cy - 85, cx + 68, cy - 72);
+            ctx.stroke();
+
+            // ほっぺ
+            ctx.fillStyle = 'rgba(239, 108, 0, 0.4)';
+            ctx.beginPath(); ctx.ellipse(cx - 75, cy + 15, 28, 20, -0.2, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + 75, cy + 15, 28, 20, 0.2, 0, 2 * Math.PI); ctx.fill();
+
+            // 鼻
+            ctx.fillStyle = '#ef6c00';
+            ctx.beginPath(); ctx.ellipse(cx, cy - 5, 9, 7, 0, 0, 2 * Math.PI); ctx.fill();
+
+            // 口
+            ctx.strokeStyle = '#6d3200';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(cx, cy + 20, 28, 0.15, Math.PI - 0.15);
+            ctx.stroke();
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHand(((hours + minutes / 60) * 30 * Math.PI) / 180, r * 0.42, 8, '#6d3200');
+            drawHand(((minutes + totalSec / 60) *  6 * Math.PI) / 180, r * 0.60, 6, '#ef6c00');
+            drawHand((totalSec * 6 * Math.PI) / 180,                   r * 0.72, 2, '#ffb74d');
+
+            // 中央の点
+            ctx.fillStyle = '#6d3200';
+            ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#ef6c00';
+        }
+
+        function drawKokinClock() {
+            const cx = centerX, cy = centerY, r = radius - 10;
+
+            // 顔（水色）
+            ctx.fillStyle = '#bbdefb';
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 外枠（青）
+            ctx.strokeStyle = '#1565c0';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            // 頭のツノ
+            ctx.fillStyle = '#1565c0';
+            ctx.beginPath();
+            ctx.arc(cx - 70, cy - r + 30, 38, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(cx + 70, cy - r + 30, 38, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // ツノのハート
+            ctx.fillStyle = '#90caf9';
+            drawHeart(cx - 82, cy - r - 5, 14);
+            drawHeart(cx + 58, cy - r - 5, 14);
+
+            // 数字
+            ctx.font = 'bold 18px Arial';
+            ctx.fillStyle = '#0d47a1';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 1; i <= 12; i++) {
+                const angle = (i * 30 * Math.PI) / 180;
+                const x = cx + (r - 48) * Math.sin(angle);
+                const y = cy - (r - 48) * Math.cos(angle);
+                ctx.fillText(i.toString(), x, y);
+            }
+
+            // 目（白目）
+            ctx.fillStyle = 'white';
+            ctx.beginPath(); ctx.ellipse(cx - 48, cy - 35, 24, 28, -0.1, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + 48, cy - 35, 24, 28, 0.1, 0, 2 * Math.PI); ctx.fill();
+
+            // 目（黒目）
+            ctx.fillStyle = '#1a1a1a';
+            ctx.beginPath(); ctx.arc(cx - 46, cy - 33, 14, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 50, cy - 33, 14, 0, 2 * Math.PI); ctx.fill();
+
+            // ハイライト
+            ctx.fillStyle = 'white';
+            ctx.beginPath(); ctx.arc(cx - 52, cy - 39, 5, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 44, cy - 39, 5, 0, 2 * Math.PI); ctx.fill();
+
+            // まつ毛
+            ctx.strokeStyle = '#1a1a1a';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            const lashL = [[-68, -62, -80, -80], [-58, -64, -65, -85], [-46, -63, -48, -86], [-35, -60, -30, -78]];
+            const lashR = [[28, -62, 40, -80], [40, -64, 45, -85], [52, -63, 58, -86], [62, -60, 72, -78]];
+            for (const [x1, y1, x2, y2] of [...lashL, ...lashR]) {
+                ctx.beginPath();
+                ctx.moveTo(cx + x1, cy + y1);
+                ctx.lineTo(cx + x2, cy + y2);
+                ctx.stroke();
+            }
+
+            // 眉毛
+            ctx.strokeStyle = '#0d47a1';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 68, cy - 72);
+            ctx.quadraticCurveTo(cx - 46, cy - 85, cx - 24, cy - 70);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx + 24, cy - 70);
+            ctx.quadraticCurveTo(cx + 46, cy - 85, cx + 68, cy - 72);
+            ctx.stroke();
+
+            // ほっぺ
+            ctx.fillStyle = 'rgba(21, 101, 192, 0.3)';
+            ctx.beginPath(); ctx.ellipse(cx - 75, cy + 15, 28, 20, -0.2, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + 75, cy + 15, 28, 20, 0.2, 0, 2 * Math.PI); ctx.fill();
+
+            // 鼻
+            ctx.fillStyle = '#1565c0';
+            ctx.beginPath(); ctx.ellipse(cx, cy - 5, 9, 7, 0, 0, 2 * Math.PI); ctx.fill();
+
+            // 口
+            ctx.strokeStyle = '#0d47a1';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(cx, cy + 20, 28, 0.15, Math.PI - 0.15);
+            ctx.stroke();
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHand(((hours + minutes / 60) * 30 * Math.PI) / 180, r * 0.42, 8, '#0d47a1');
+            drawHand(((minutes + totalSec / 60) *  6 * Math.PI) / 180, r * 0.60, 6, '#1565c0');
+            drawHand((totalSec * 6 * Math.PI) / 180,                   r * 0.72, 2, '#42a5f5');
+
+            // 中央の点
+            ctx.fillStyle = '#0d47a1';
+            ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#1565c0';
+        }
+
         function animate() {
             // 背景をクリア
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            drawClock();
+            if (currentColor === 'anpan') {
+                drawAnpanClock();
+            } else if (currentColor === 'dokin') {
+                drawDokinClock();
+            } else if (currentColor === 'kokin') {
+                drawKokinClock();
+            } else {
+                drawClock();
+            }
             requestAnimationFrame(animate);
         }
 
