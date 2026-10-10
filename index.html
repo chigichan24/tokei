@@ -69,6 +69,14 @@
             color: white;
         }
 
+        .tab-button.transparent {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: #37474f;
+        }
+
         .tab-button.anpan {
             background: linear-gradient(135deg, #e8935a 0%, #c8773a 100%);
             color: white;
@@ -98,6 +106,15 @@
             border-radius: 50%;
             background: white;
             padding: 20px;
+            transition: background 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .clock-container.glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
         }
 
         canvas {
@@ -121,6 +138,7 @@
         <button class="tab-button orange" data-color="orange">オレンジ</button>
         <button class="tab-button yellow" data-color="yellow">黄色</button>
         <button class="tab-button blue" data-color="blue">青</button>
+        <button class="tab-button transparent" data-color="transparent">透明</button>
         <button class="tab-button anpan" data-color="anpan">🍞</button>
         <button class="tab-button dokin" data-color="dokin">💕</button>
         <button class="tab-button kokin" data-color="kokin">💙</button>
@@ -180,6 +198,13 @@
                 light: '#42a5f5',
                 veryLight: '#bbdefb',
                 textColor: '#1565c0'
+            },
+            transparent: {
+                main: '#546e7a',
+                dark: '#37474f',
+                light: 'rgba(255, 255, 255, 0.85)',
+                veryLight: 'rgba(255, 255, 255, 0.08)',
+                textColor: '#37474f'
             }
         };
 
@@ -679,6 +704,14 @@
                     body.classList.add('yellow-bg');
                 } else {
                     body.classList.remove('yellow-bg');
+                }
+
+                // 透明の時計の場合はガラス風パネルに切り替え
+                const clockContainer = document.querySelector('.clock-container');
+                if (currentColor === 'transparent') {
+                    clockContainer.classList.add('glass');
+                } else {
+                    clockContainer.classList.remove('glass');
                 }
             });
         });
