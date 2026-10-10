@@ -793,12 +793,12 @@
             ctx.closePath();
         }
 
-        // 三角形の辺上の点列（数字配置用）
-        function triangleOutline(cx, cy, R, stepsPerEdge) {
-            const v = triangleVertices(cx, cy, R);
+        // 多角形の辺上の点列（数字配置用）。vertices は頂点を順に並べた配列
+        function polygonOutline(vertices, stepsPerEdge) {
+            const n = vertices.length;
             const pts = [];
-            for (let k = 0; k < 3; k++) {
-                const [x0, y0] = v[k], [x1, y1] = v[(k + 1) % 3];
+            for (let k = 0; k < n; k++) {
+                const [x0, y0] = vertices[k], [x1, y1] = vertices[(k + 1) % n];
                 for (let i = 0; i < stepsPerEdge; i++) {
                     const t = i / stepsPerEdge;
                     pts.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]);
@@ -827,7 +827,7 @@
             // 数字（内側の小さな三角形の辺上に配置）
             ctx.font = 'bold 18px Arial';
             ctx.fillStyle = '#4527a0';
-            drawNumbersOnOutline(triangleOutline(cx, cy, R - 44, 120), cx, cy);
+            drawNumbersOnOutline(polygonOutline(triangleVertices(cx, cy, R - 44), 120), cx, cy);
 
             // 時計の針（内接円半径が R/2 なので短め）
             const now = new Date();
