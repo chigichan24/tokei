@@ -741,24 +741,10 @@
             ctx.ellipse(hx - 0.55 * s, hy - 0.5 * s, 0.22 * s, 0.12 * s, -0.5, 0, 2 * Math.PI);
             ctx.fill();
 
-            // 数字（内側の小さなハートの輪郭上に、針の軸から見た角度で配置）
-            const outline = heartOutline(hx, hy, s * 0.72, 90);
+            // 数字（内側の小さなハートの輪郭上に配置）
             ctx.font = 'bold 20px Arial';
             ctx.fillStyle = '#ad1457';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            for (let i = 1; i <= 12; i++) {
-                const target = (i * 30 * Math.PI) / 180;
-                let best = null, bestDiff = Infinity;
-                for (const [x, y] of outline) {
-                    // 12時方向を 0 として時計回りの角度
-                    let a = Math.atan2(x - px, py - y);
-                    let d = Math.abs(a - target) % (2 * Math.PI);
-                    d = Math.min(d, 2 * Math.PI - d);
-                    if (d < bestDiff) { bestDiff = d; best = [x, y]; }
-                }
-                ctx.fillText(i.toString(), best[0], best[1]);
-            }
+            drawNumbersOnOutline(heartOutline(hx, hy, s * 0.72, 90), px, py);
 
             // 時計の針
             const now = new Date();
@@ -782,7 +768,27 @@
             document.getElementById('timeDisplay').style.color = '#e91e63';
         }
 
-        // 任意の軸から針を描く（ハート時計は軸が中心からずれているため）
+        // 輪郭の点列 outline 上に 1〜12 を配置する。
+        // 各数字は、針の軸 (px, py) から見てその時刻の方向にある輪郭上の点に置く。
+        // font / fillStyle は呼び出し側で設定しておく。
+        function drawNumbersOnOutline(outline, px, py) {
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 1; i <= 12; i++) {
+                const target = (i * 30 * Math.PI) / 180;
+                let best = null, bestDiff = Infinity;
+                for (const [x, y] of outline) {
+                    // 12時方向を 0 として時計回りの角度
+                    const a = Math.atan2(x - px, py - y);
+                    let d = Math.abs(a - target) % (2 * Math.PI);
+                    d = Math.min(d, 2 * Math.PI - d);
+                    if (d < bestDiff) { bestDiff = d; best = [x, y]; }
+                }
+                ctx.fillText(i.toString(), best[0], best[1]);
+            }
+        }
+
+        // 任意の軸から針を描く（ハート時計などは軸が中心からずれているため）
         function drawHandFrom(x0, y0, angle, length, width, color) {
             ctx.strokeStyle = color;
             ctx.lineWidth = width;
