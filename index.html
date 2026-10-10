@@ -101,6 +101,11 @@
             color: white;
         }
 
+        .tab-button.triangle {
+            background: linear-gradient(135deg, #7e57c2 0%, #4527a0 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -152,6 +157,7 @@
         <button class="tab-button dokin" data-color="dokin">💕</button>
         <button class="tab-button kokin" data-color="kokin">💙</button>
         <button class="tab-button heart" data-color="heart">❤️</button>
+        <button class="tab-button triangle" data-color="triangle">🔺</button>
     </div>
 
     <div class="clock-container">
@@ -768,6 +774,83 @@
             document.getElementById('timeDisplay').style.color = '#e91e63';
         }
 
+        // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
+        function triangleVertices(cx, cy, R) {
+            const verts = [];
+            for (let k = 0; k < 3; k++) {
+                const a = (k * 120 * Math.PI) / 180;
+                verts.push([cx + R * Math.sin(a), cy - R * Math.cos(a)]);
+            }
+            return verts;
+        }
+
+        function trianglePath(cx, cy, R) {
+            const v = triangleVertices(cx, cy, R);
+            ctx.beginPath();
+            ctx.moveTo(v[0][0], v[0][1]);
+            ctx.lineTo(v[1][0], v[1][1]);
+            ctx.lineTo(v[2][0], v[2][1]);
+            ctx.closePath();
+        }
+
+        // 三角形の辺上の点列（数字配置用）
+        function triangleOutline(cx, cy, R, stepsPerEdge) {
+            const v = triangleVertices(cx, cy, R);
+            const pts = [];
+            for (let k = 0; k < 3; k++) {
+                const [x0, y0] = v[k], [x1, y1] = v[(k + 1) % 3];
+                for (let i = 0; i < stepsPerEdge; i++) {
+                    const t = i / stepsPerEdge;
+                    pts.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]);
+                }
+            }
+            return pts;
+        }
+
+        function drawTriangleClock() {
+            const R = radius - 35;             // 外接円半径
+            const cx = centerX;
+            const cy = centerY + R / 4;        // 重心を下げて三角形全体を縦中央に寄せる
+
+            // 文字盤
+            ctx.fillStyle = '#ede7f6';
+            ctx.lineJoin = 'round';
+            trianglePath(cx, cy, R);
+            ctx.fill();
+
+            // 外枠
+            ctx.strokeStyle = '#4527a0';
+            ctx.lineWidth = 10;
+            trianglePath(cx, cy, R);
+            ctx.stroke();
+
+            // 数字（内側の小さな三角形の辺上に配置）
+            ctx.font = 'bold 18px Arial';
+            ctx.fillStyle = '#4527a0';
+            drawNumbersOnOutline(triangleOutline(cx, cy, R - 44, 120), cx, cy);
+
+            // 時計の針（内接円半径が R/2 なので短め）
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(cx, cy, ((hours + minutes / 60) * 30 * Math.PI) / 180, 36, 8, '#4527a0');
+            drawHandFrom(cx, cy, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 50, 6, '#7e57c2');
+            drawHandFrom(cx, cy, (totalSec * 6 * Math.PI) / 180,                   58, 2, '#b39ddb');
+
+            // 中央の点
+            ctx.fillStyle = '#4527a0';
+            ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#4527a0';
+        }
+
         // 輪郭の点列 outline 上に 1〜12 を配置する。
         // 各数字は、針の軸 (px, py) から見てその時刻の方向にある輪郭上の点に置く。
         // font / fillStyle は呼び出し側で設定しておく。
@@ -810,6 +893,8 @@
                 drawKokinClock();
             } else if (currentColor === 'heart') {
                 drawHeartClock();
+            } else if (currentColor === 'triangle') {
+                drawTriangleClock();
             } else {
                 drawClock();
             }
