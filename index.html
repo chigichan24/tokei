@@ -1517,16 +1517,25 @@
             const faceR = 132;
             const hair = '#ff8a3d', hairLine = '#e65100';
 
-            // ツノ（頭のてっぺんに1本）
+            // ツノ（棒の先に丸が付いた形。頭のてっぺんに1本）
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = hairLine;
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 120);
+            ctx.lineTo(cx, cy - 170);
+            ctx.stroke();
+            ctx.strokeStyle = hair;
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 120);
+            ctx.lineTo(cx, cy - 170);
+            ctx.stroke();
             ctx.fillStyle = hair;
             ctx.strokeStyle = hairLine;
             ctx.lineWidth = 6;
-            ctx.lineJoin = 'round';
             ctx.beginPath();
-            ctx.moveTo(cx - 32, cy - 100);
-            ctx.quadraticCurveTo(cx - 38, cy - 168, cx + 22, cy - 188);
-            ctx.quadraticCurveTo(cx + 14, cy - 148, cx + 32, cy - 100);
-            ctx.closePath();
+            ctx.arc(cx, cy - 183, 14, 0, 2 * Math.PI);
             ctx.fill();
             ctx.stroke();
 
