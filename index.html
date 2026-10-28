@@ -34,6 +34,10 @@
             background: linear-gradient(135deg, #f1f8e9 0%, #dcedc8 100%);
         }
 
+        body.strawberry-bg {
+            background: linear-gradient(135deg, #fff1f0 0%, #ffd9d4 100%);
+        }
+
         .tab-container {
             display: flex;
             gap: 10px;
@@ -129,6 +133,11 @@
             color: white;
         }
 
+        .tab-button.strawberry {
+            background: linear-gradient(135deg, #ff5a7a 0%, #c2123c 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -182,6 +191,7 @@
         <button class="tab-button heart" data-color="heart">❤️</button>
         <button class="tab-button spiky" data-color="spiky">🖤</button>
         <button class="tab-button tomato" data-color="tomato">🍅</button>
+        <button class="tab-button strawberry" data-color="strawberry">🍓</button>
         <button class="tab-button triangle" data-color="triangle">🔺</button>
         <button class="tab-button square" data-color="square">🔲</button>
     </div>
@@ -948,6 +958,108 @@
             document.getElementById('timeDisplay').style.color = '#b71c1c';
         }
 
+        // いちごの実のパス（中心 (cx, cy)。上が広く、下が尖る）
+        function strawberryPath(cx, cy) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 120);
+            ctx.bezierCurveTo(cx + 80, cy - 140, cx + 160, cy - 110, cx + 150, cy - 30);
+            ctx.bezierCurveTo(cx + 140, cy + 50, cx + 60, cy + 130, cx, cy + 160);
+            ctx.bezierCurveTo(cx - 60, cy + 130, cx - 140, cy + 50, cx - 150, cy - 30);
+            ctx.bezierCurveTo(cx - 160, cy - 110, cx - 80, cy - 140, cx, cy - 120);
+            ctx.closePath();
+        }
+
+        function drawStrawberryClock() {
+            const cx = centerX;
+            const sy = centerY - 15;        // 実の中心
+            const px = cx, py = sy - 5;     // 針の軸（文字盤の中心）
+
+            // 実
+            ctx.fillStyle = '#d81b3c';
+            strawberryPath(cx, sy);
+            ctx.fill();
+            ctx.strokeStyle = '#8e0e26';
+            ctx.lineWidth = 8;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // 種（実の内側かつ文字盤の外側の格子点）。判定用のパスを保つため、位置を先に集めてから描く
+            strawberryPath(cx, sy);
+            const seeds = [];
+            for (let gy = -110; gy <= 150; gy += 26) {
+                for (let gx = -140; gx <= 140; gx += 26) {
+                    const x = cx + gx + ((gy / 26) % 2 === 0 ? 0 : 13), y = sy + gy;
+                    if (Math.hypot(x - px, y - py) < 118) continue;
+                    const inside = [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]]
+                        .every(([dx, dy]) => ctx.isPointInPath(x + dx, y + dy));
+                    if (inside) seeds.push([x, y]);
+                }
+            }
+            ctx.fillStyle = '#ffe082';
+            for (const [x, y] of seeds) {
+                ctx.beginPath();
+                ctx.ellipse(x, y, 3, 5, 0, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+
+            // 文字盤
+            ctx.fillStyle = 'rgba(255, 248, 225, 0.93)';
+            ctx.beginPath();
+            ctx.arc(px, py, 105, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // ヘタ（5枚の葉）と茎
+            const top = sy - 120;
+            ctx.strokeStyle = '#33691e';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx, top + 6);
+            ctx.lineTo(cx + 4, top - 16);
+            ctx.stroke();
+            ctx.fillStyle = '#558b2f';
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const a = (i * 36 - 90) * Math.PI / 180;
+                const r = i % 2 === 0 ? 60 : 16;
+                const x = cx + r * Math.cos(a), y = top + 6 + r * Math.sin(a) * 0.4;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // 数字（円周上に配置）
+            const ring = [];
+            for (let i = 0; i < 360; i++) {
+                const a = (i * Math.PI) / 180;
+                ring.push([px + 82 * Math.sin(a), py - 82 * Math.cos(a)]);
+            }
+            ctx.font = 'bold 20px Arial';
+            ctx.fillStyle = '#8e0e26';
+            drawNumbersOnOutline(ring, px, py);
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(px, py, ((hours + minutes / 60) * 30 * Math.PI) / 180, 42, 8, '#5a0a18');
+            drawHandFrom(px, py, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 62, 6, '#d81b3c');
+            drawHandFrom(px, py, (totalSec * 6 * Math.PI) / 180,                   72, 2, '#2e7d32');
+
+            // 中央の点
+            ctx.fillStyle = '#5a0a18';
+            ctx.beginPath(); ctx.arc(px, py, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#c2123c';
+        }
+
         // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
         function triangleVertices(cx, cy, R) {
             const verts = [];
@@ -1121,6 +1233,8 @@
                 drawSpikyHeartClock();
             } else if (currentColor === 'tomato') {
                 drawTomatoClock();
+            } else if (currentColor === 'strawberry') {
+                drawStrawberryClock();
             } else if (currentColor === 'triangle') {
                 drawTriangleClock();
             } else if (currentColor === 'square') {
@@ -1144,6 +1258,7 @@
                 body.classList.toggle('heart-bg', currentColor === 'heart');
                 body.classList.toggle('spiky-bg', currentColor === 'spiky');
                 body.classList.toggle('tomato-bg', currentColor === 'tomato');
+                body.classList.toggle('strawberry-bg', currentColor === 'strawberry');
 
                 // 透明の時計の場合はガラス風パネルに切り替え
                 const clockContainer = document.querySelector('.clock-container');
