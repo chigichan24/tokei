@@ -26,6 +26,10 @@
             background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
         }
 
+        body.spiky-bg {
+            background: linear-gradient(135deg, #3a2a4a 0%, #14101a 100%);
+        }
+
         .tab-container {
             display: flex;
             gap: 10px;
@@ -111,6 +115,11 @@
             color: white;
         }
 
+        .tab-button.spiky {
+            background: linear-gradient(135deg, #4a148c 0%, #1a0a2e 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -162,6 +171,7 @@
         <button class="tab-button dokin" data-color="dokin">💕</button>
         <button class="tab-button kokin" data-color="kokin">💙</button>
         <button class="tab-button heart" data-color="heart">❤️</button>
+        <button class="tab-button spiky" data-color="spiky">🖤</button>
         <button class="tab-button triangle" data-color="triangle">🔺</button>
         <button class="tab-button square" data-color="square">🔲</button>
     </div>
@@ -780,6 +790,82 @@
             document.getElementById('timeDisplay').style.color = '#e91e63';
         }
 
+        // トゲ付きハート: 輪郭に沿って等間隔に外向きの三角トゲを並べる
+        function drawSpikyHeartClock() {
+            const cx = centerX, cy = centerY;
+            const s = 150;
+            const hx = cx, hy = cy - 5;
+            const px = cx, py = cy + 15;
+            const spikeCount = 30, spikeLen = 22, halfBase = 9;
+
+            // 輪郭の点列と累積長
+            const pts = heartOutline(hx, hy, s, 200);
+            const n = pts.length;
+            const cum = [0];
+            for (let i = 1; i <= n; i++) {
+                const [x0, y0] = pts[i - 1], [x1, y1] = pts[i % n];
+                cum.push(cum[i - 1] + Math.hypot(x1 - x0, y1 - y0));
+            }
+            const total = cum[n];
+
+            // トゲ（輪郭は画面上で反時計回りなので、外向き法線は (-ty, tx)）
+            ctx.fillStyle = '#ff4081';
+            let idx = 0;
+            for (let k = 0; k < spikeCount; k++) {
+                const target = ((k + 0.5) * total) / spikeCount;
+                while (idx < n - 1 && cum[idx + 1] < target) idx++;
+                const [x, y] = pts[idx];
+                const [xa, ya] = pts[(idx + n - 1) % n], [xb, yb] = pts[(idx + 1) % n];
+                const len = Math.hypot(xb - xa, yb - ya) || 1;
+                const tx = (xb - xa) / len, ty = (yb - ya) / len;
+                const nx = -ty, ny = tx;
+                ctx.beginPath();
+                ctx.moveTo(x - tx * halfBase, y - ty * halfBase);
+                ctx.lineTo(x + nx * spikeLen, y + ny * spikeLen);
+                ctx.lineTo(x + tx * halfBase, y + ty * halfBase);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // 文字盤
+            ctx.fillStyle = '#2d1b3d';
+            heartPath(hx, hy, s);
+            ctx.fill();
+
+            // 外枠
+            ctx.strokeStyle = '#ff4081';
+            ctx.lineWidth = 8;
+            ctx.lineJoin = 'round';
+            heartPath(hx, hy, s);
+            ctx.stroke();
+
+            // 数字
+            ctx.font = 'bold 20px Arial';
+            ctx.fillStyle = '#ffd1e3';
+            drawNumbersOnOutline(heartOutline(hx, hy, s * 0.72, 90), px, py);
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(px, py, ((hours + minutes / 60) * 30 * Math.PI) / 180, 48, 8, '#ff80ab');
+            drawHandFrom(px, py, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 66, 6, '#ffffff');
+            drawHandFrom(px, py, (totalSec * 6 * Math.PI) / 180,                   78, 2, '#ff4081');
+
+            // 中央の点（小さなハート）
+            ctx.fillStyle = '#ff4081';
+            drawHeart(px, py - 7, 7);
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#ff80ab';
+        }
+
         // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
         function triangleVertices(cx, cy, R) {
             const verts = [];
@@ -949,6 +1035,8 @@
                 drawKokinClock();
             } else if (currentColor === 'heart') {
                 drawHeartClock();
+            } else if (currentColor === 'spiky') {
+                drawSpikyHeartClock();
             } else if (currentColor === 'triangle') {
                 drawTriangleClock();
             } else if (currentColor === 'square') {
@@ -970,6 +1058,7 @@
                 const body = document.body;
                 body.classList.toggle('yellow-bg', currentColor === 'yellow');
                 body.classList.toggle('heart-bg', currentColor === 'heart');
+                body.classList.toggle('spiky-bg', currentColor === 'spiky');
 
                 // 透明の時計の場合はガラス風パネルに切り替え
                 const clockContainer = document.querySelector('.clock-container');
