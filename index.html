@@ -46,6 +46,10 @@
             background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
         }
 
+        body.pear-bg {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+        }
+
         .tab-container {
             display: flex;
             gap: 10px;
@@ -156,6 +160,11 @@
             color: white;
         }
 
+        .tab-button.pear {
+            background: linear-gradient(135deg, #ffb74d 0%, #ef6c00 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -212,6 +221,7 @@
         <button class="tab-button strawberry" data-color="strawberry">🍓</button>
         <button class="tab-button apple" data-color="apple">🍎</button>
         <button class="tab-button eggplant" data-color="eggplant">🍆</button>
+        <button class="tab-button pear" data-color="pear">🍐</button>
         <button class="tab-button triangle" data-color="triangle">🔺</button>
         <button class="tab-button square" data-color="square">🔲</button>
     </div>
@@ -1254,6 +1264,90 @@
             document.getElementById('timeDisplay').style.color = '#38006b';
         }
 
+        function pearPath(cx, cy) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 125);
+            ctx.bezierCurveTo(cx + 40, cy - 125, cx + 55, cy - 80, cx + 70, cy - 40);
+            ctx.bezierCurveTo(cx + 140, cy + 0, cx + 150, cy + 80, cx + 105, cy + 130);
+            ctx.bezierCurveTo(cx + 60, cy + 170, cx - 60, cy + 170, cx - 105, cy + 130);
+            ctx.bezierCurveTo(cx - 150, cy + 80, cx - 140, cy + 0, cx - 70, cy - 40);
+            ctx.bezierCurveTo(cx - 55, cy - 80, cx - 40, cy - 125, cx, cy - 125);
+            ctx.closePath();
+        }
+
+        function drawPearClock() {
+            const cx = centerX;
+            const cy = centerY - 8;
+            const px = cx, py = cy + 55;   // 針の軸（文字盤の中心）
+
+            // 実
+            ctx.fillStyle = '#ffa726';
+            pearPath(cx, cy);
+            ctx.fill();
+            ctx.strokeStyle = '#e65100';
+            ctx.lineWidth = 8;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // 光沢
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(cx - 0.55 * 140, cy + 40, 24, 11, -0.7, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 文字盤
+            ctx.fillStyle = 'rgba(255, 248, 225, 0.93)';
+            ctx.beginPath();
+            ctx.arc(px, py, 92, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 茎と葉
+            const top = cy - 125;
+            ctx.strokeStyle = '#5d4037';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx, top + 6);
+            ctx.quadraticCurveTo(cx + 2, top - 14, cx + 10, top - 30);
+            ctx.stroke();
+            ctx.fillStyle = '#43a047';
+            ctx.beginPath();
+            ctx.ellipse(cx + 34, top - 20, 28, 11, -0.4, 0, 2 * Math.PI);
+            ctx.fill();
+
+
+            // 数字（円周上に配置）
+            const ring = [];
+            for (let i = 0; i < 360; i++) {
+                const a = (i * Math.PI) / 180;
+                ring.push([px + 72 * Math.sin(a), py - 72 * Math.cos(a)]);
+            }
+            ctx.font = 'bold 19px Arial';
+            ctx.fillStyle = '#bf360c';
+            drawNumbersOnOutline(ring, px, py);
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(px, py, ((hours + minutes / 60) * 30 * Math.PI) / 180, 38, 8, '#6d2c00');
+            drawHandFrom(px, py, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 56, 6, '#e65100');
+            drawHandFrom(px, py, (totalSec * 6 * Math.PI) / 180,                   66, 2, '#2e7d32');
+
+            // 中央の点
+            ctx.fillStyle = '#6d2c00';
+            ctx.beginPath(); ctx.arc(px, py, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#e65100';
+        }
+
         // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
         function triangleVertices(cx, cy, R) {
             const verts = [];
@@ -1433,6 +1527,8 @@
                 drawAppleClock();
             } else if (currentColor === 'eggplant') {
                 drawEggplantClock();
+            } else if (currentColor === 'pear') {
+                drawPearClock();
             } else if (currentColor === 'triangle') {
                 drawTriangleClock();
             } else if (currentColor === 'square') {
@@ -1457,6 +1553,7 @@
                 body.classList.toggle('spiky-bg', currentColor === 'spiky');
                 body.classList.toggle('tomato-bg', currentColor === 'tomato');
                 body.classList.toggle('strawberry-bg', currentColor === 'strawberry');
+                body.classList.toggle('pear-bg', currentColor === 'pear');
                 body.classList.toggle('eggplant-bg', currentColor === 'eggplant');
                 body.classList.toggle('apple-bg', currentColor === 'apple');
 
