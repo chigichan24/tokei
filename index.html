@@ -30,6 +30,10 @@
             background: linear-gradient(135deg, #3a2a4a 0%, #14101a 100%);
         }
 
+        body.tomato-bg {
+            background: linear-gradient(135deg, #f1f8e9 0%, #dcedc8 100%);
+        }
+
         .tab-container {
             display: flex;
             gap: 10px;
@@ -120,6 +124,11 @@
             color: white;
         }
 
+        .tab-button.tomato {
+            background: linear-gradient(135deg, #ef5350 0%, #b71c1c 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -172,6 +181,7 @@
         <button class="tab-button kokin" data-color="kokin">💙</button>
         <button class="tab-button heart" data-color="heart">❤️</button>
         <button class="tab-button spiky" data-color="spiky">🖤</button>
+        <button class="tab-button tomato" data-color="tomato">🍅</button>
         <button class="tab-button triangle" data-color="triangle">🔺</button>
         <button class="tab-button square" data-color="square">🔲</button>
     </div>
@@ -866,6 +876,78 @@
             document.getElementById('timeDisplay').style.color = '#ff80ab';
         }
 
+        function drawTomatoClock() {
+            const cx = centerX;
+            const rx = 165, ry = 145;       // 実の横幅・縦幅（少し平たい）
+            const by = centerY + 15;        // 実の中心
+            const top = by - ry;
+
+            // 実
+            ctx.fillStyle = '#e53935';
+            ctx.beginPath();
+            ctx.ellipse(cx, by, rx, ry, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#b71c1c';
+            ctx.lineWidth = 8;
+            ctx.stroke();
+
+            // 光沢
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(cx - 0.55 * rx, by - 0.45 * ry, 0.2 * rx, 0.1 * ry, -0.6, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // ヘタ（ヘタ先が5方向に広がる星形）と茎
+            ctx.strokeStyle = '#33691e';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx, top + 8);
+            ctx.lineTo(cx + 4, top - 14);
+            ctx.stroke();
+            ctx.fillStyle = '#558b2f';
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const a = (i * 36 - 90) * Math.PI / 180;
+                const r = i % 2 === 0 ? 48 : 14;
+                const x = cx + r * Math.cos(a), y = top + 8 + r * Math.sin(a) * 0.45;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // 数字（円周上に配置）
+            const ring = [];
+            for (let i = 0; i < 360; i++) {
+                const a = (i * Math.PI) / 180;
+                ring.push([cx + 112 * Math.sin(a), by - 112 * Math.cos(a)]);
+            }
+            ctx.font = 'bold 22px Arial';
+            ctx.fillStyle = '#ffffff';
+            drawNumbersOnOutline(ring, cx, by);
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(cx, by, ((hours + minutes / 60) * 30 * Math.PI) / 180, 55, 8, '#3e0b0b');
+            drawHandFrom(cx, by, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 80, 6, '#fff8e1');
+            drawHandFrom(cx, by, (totalSec * 6 * Math.PI) / 180,                   92, 2, '#ffeb3b');
+
+            // 中央の点
+            ctx.fillStyle = '#3e0b0b';
+            ctx.beginPath(); ctx.arc(cx, by, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#b71c1c';
+        }
+
         // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
         function triangleVertices(cx, cy, R) {
             const verts = [];
@@ -1037,6 +1119,8 @@
                 drawHeartClock();
             } else if (currentColor === 'spiky') {
                 drawSpikyHeartClock();
+            } else if (currentColor === 'tomato') {
+                drawTomatoClock();
             } else if (currentColor === 'triangle') {
                 drawTriangleClock();
             } else if (currentColor === 'square') {
@@ -1059,6 +1143,7 @@
                 body.classList.toggle('yellow-bg', currentColor === 'yellow');
                 body.classList.toggle('heart-bg', currentColor === 'heart');
                 body.classList.toggle('spiky-bg', currentColor === 'spiky');
+                body.classList.toggle('tomato-bg', currentColor === 'tomato');
 
                 // 透明の時計の場合はガラス風パネルに切り替え
                 const clockContainer = document.querySelector('.clock-container');
