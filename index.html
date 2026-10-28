@@ -1517,16 +1517,18 @@
             const faceR = 132;
             const hair = '#ff8a3d', hairLine = '#e65100';
 
-            // お団子（左右）
+            // ツノ（頭のてっぺんに1本）
             ctx.fillStyle = hair;
             ctx.strokeStyle = hairLine;
             ctx.lineWidth = 6;
-            for (const sx of [-1, 1]) {
-                ctx.beginPath();
-                ctx.arc(cx + sx * 105, cy - 115, 34, 0, 2 * Math.PI);
-                ctx.fill();
-                ctx.stroke();
-            }
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx - 32, cy - 100);
+            ctx.quadraticCurveTo(cx - 38, cy - 168, cx + 22, cy - 188);
+            ctx.quadraticCurveTo(cx + 14, cy - 148, cx + 32, cy - 100);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
 
             // 髪（後ろ）
             ctx.beginPath();
@@ -1556,12 +1558,6 @@
             }
             ctx.closePath();
             ctx.fill();
-
-            // お団子のハート飾り
-            ctx.fillStyle = '#ff4081';
-            for (const sx of [-1, 1]) {
-                drawHeart(cx + sx * 105, cy - 115, 14);
-            }
 
             // 数字（顔の内側の円周上）
             const ring = [];
