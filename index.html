@@ -62,6 +62,10 @@
             background: linear-gradient(135deg, #fffde7 0%, #ffe082 100%);
         }
 
+        body.daikon-bg {
+            background: linear-gradient(135deg, #f1f8e9 0%, #c5e1a5 100%);
+        }
+
         .tab-container {
             display: flex;
             gap: 10px;
@@ -192,6 +196,11 @@
             color: white;
         }
 
+        .tab-button.daikon {
+            background: linear-gradient(135deg, #aed581 0%, #558b2f 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -252,6 +261,7 @@
         <button class="tab-button kokinchan" data-color="kokinchan">🩵</button>
         <button class="tab-button dokinchan" data-color="dokinchan">🧡</button>
         <button class="tab-button carrot" data-color="carrot">🥕</button>
+        <button class="tab-button daikon" data-color="daikon">🌱</button>
         <button class="tab-button triangle" data-color="triangle">🔺</button>
         <button class="tab-button square" data-color="square">🔲</button>
     </div>
@@ -1752,6 +1762,105 @@
             document.getElementById('timeDisplay').style.color = '#bf360c';
         }
 
+        function daikonPath(cx, cy) {
+            ctx.beginPath();
+            ctx.moveTo(cx - 80, cy - 98);
+            ctx.bezierCurveTo(cx - 80, cy - 132, cx + 80, cy - 132, cx + 80, cy - 98);
+            ctx.bezierCurveTo(cx + 98, cy - 30, cx + 80, cy + 60, cx + 40, cy + 130);
+            ctx.bezierCurveTo(cx + 25, cy + 165, cx - 25, cy + 165, cx - 40, cy + 130);
+            ctx.bezierCurveTo(cx - 80, cy + 60, cx - 98, cy - 30, cx - 80, cy - 98);
+            ctx.closePath();
+        }
+
+        function drawDaikonClock() {
+            const cx = centerX;
+            const cy = centerY - 8;
+            const px = cx, py = cy + -25;   // 針の軸（文字盤の中心）
+
+            // 実
+            ctx.fillStyle = '#f1f4e8';
+            daikonPath(cx, cy);
+            ctx.fill();
+            ctx.strokeStyle = '#8d9a6b';
+            ctx.lineWidth = 8;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // 光沢
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(cx - 0.55 * 120, cy + -70, 24, 11, -0.7, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 文字盤
+            ctx.fillStyle = 'rgba(232, 245, 233, 0.95)';
+            ctx.beginPath();
+            ctx.arc(px, py, 76, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // ひげ根
+            ctx.strokeStyle = '#8d9a6b';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            for (const [gy, hw] of [[70, 62], [100, 46], [125, 32]]) {
+                ctx.beginPath();
+                ctx.moveTo(cx - hw, cy + gy);
+                ctx.lineTo(cx - hw + 14, cy + gy + 3);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx + hw, cy + gy + 8);
+                ctx.lineTo(cx + hw - 14, cy + gy + 11);
+                ctx.stroke();
+            }
+
+            // 葉（4枚）
+            ctx.fillStyle = '#43a047';
+            ctx.strokeStyle = '#1b5e20';
+            ctx.lineWidth = 3;
+            for (const ang of [-0.75, -0.25, 0.25, 0.75]) {
+                ctx.save();
+                ctx.translate(cx, cy - 118);
+                ctx.rotate(ang);
+                ctx.beginPath();
+                ctx.ellipse(0, -30, 11, 36, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+
+            // 数字（円周上に配置）
+            const ring = [];
+            for (let i = 0; i < 360; i++) {
+                const a = (i * Math.PI) / 180;
+                ring.push([px + 58 * Math.sin(a), py - 58 * Math.cos(a)]);
+            }
+            ctx.font = 'bold 16px Arial';
+            ctx.fillStyle = '#4e5d2a';
+            drawNumbersOnOutline(ring, px, py);
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(px, py, ((hours + minutes / 60) * 30 * Math.PI) / 180, 30, 8, '#33411a');
+            drawHandFrom(px, py, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 45, 6, '#689f38');
+            drawHandFrom(px, py, (totalSec * 6 * Math.PI) / 180,                   55, 2, '#e53935');
+
+            // 中央の点
+            ctx.fillStyle = '#33411a';
+            ctx.beginPath(); ctx.arc(px, py, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#8d9a6b';
+        }
+
         // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
         function triangleVertices(cx, cy, R) {
             const verts = [];
@@ -1939,6 +2048,8 @@
                 drawDokinchanClock();
             } else if (currentColor === 'carrot') {
                 drawCarrotClock();
+            } else if (currentColor === 'daikon') {
+                drawDaikonClock();
             } else if (currentColor === 'triangle') {
                 drawTriangleClock();
             } else if (currentColor === 'square') {
@@ -1963,6 +2074,7 @@
                 body.classList.toggle('spiky-bg', currentColor === 'spiky');
                 body.classList.toggle('tomato-bg', currentColor === 'tomato');
                 body.classList.toggle('strawberry-bg', currentColor === 'strawberry');
+                body.classList.toggle('daikon-bg', currentColor === 'daikon');
                 body.classList.toggle('carrot-bg', currentColor === 'carrot');
                 body.classList.toggle('kokinchan-bg', currentColor === 'kokinchan');
                 body.classList.toggle('dokinchan-bg', currentColor === 'dokinchan');
