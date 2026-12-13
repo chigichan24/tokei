@@ -2554,8 +2554,9 @@
         function drawGermClock() {
             const cx = centerX, cy = centerY;
             const body = '#9ccc65', bodyLine = '#558b2f';
+            const t = performance.now() / 1000;   // 動きのための経過秒
 
-            // 繊毛
+            // 繊毛（波打つように揺れる）
             ctx.strokeStyle = bodyLine;
             ctx.lineWidth = 5;
             ctx.lineCap = 'round';
@@ -2563,18 +2564,19 @@
                 const a = (i * 2 * Math.PI) / 20 + 0.16;
                 ctx.beginPath();
                 ctx.moveTo(cx + 150 * Math.sin(a), cy - 150 * Math.cos(a));
-                ctx.lineTo(cx + 176 * Math.sin(a + 0.06), cy - 176 * Math.cos(a + 0.06));
+                const sway = a + 0.12 * Math.sin(t * 3 + i * 1.3);
+                ctx.lineTo(cx + 176 * Math.sin(sway), cy - 176 * Math.cos(sway));
                 ctx.stroke();
             }
 
-            // 体（波打つ輪郭）
+            // 体（輪郭がぷるぷる動く）
             ctx.fillStyle = body;
             ctx.lineWidth = 6;
             ctx.lineJoin = 'round';
             ctx.beginPath();
             for (let i = 0; i <= 360; i += 2) {
                 const a = (i * Math.PI) / 180;
-                const r = 152 + 7 * Math.sin(a * 10);
+                const r = 152 + 6 * Math.sin(a * 10 + t * 2.5) + 3 * Math.sin(a * 3 - t * 1.7);
                 const x = cx + r * Math.sin(a), y = cy - r * Math.cos(a);
                 if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
@@ -2598,7 +2600,8 @@
             ctx.fillStyle = '#33691e';
             drawNumbersOnOutline(ring, cx, cy);
 
-            // 目
+            // 目（きょろきょろ動く）・つり上がった眉
+            const lookX = 4 * Math.sin(t * 1.3), lookY = 2 * Math.cos(t * 0.9);
             for (const sx of [-1, 1]) {
                 const ex = cx + sx * 36, ey = cy - 30;
                 ctx.fillStyle = 'white';
@@ -2606,24 +2609,38 @@
                 ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.arc(ex, ey, 17, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#1a1a1a';
-                ctx.beginPath(); ctx.arc(ex + sx * 3, ey + 3, 8, 0, 2 * Math.PI); ctx.fill();
+                ctx.beginPath(); ctx.arc(ex + lookX, ey + 2 + lookY, 8, 0, 2 * Math.PI); ctx.fill();
                 ctx.fillStyle = 'white';
-                ctx.beginPath(); ctx.arc(ex + sx * 3 - 3, ey, 2.5, 0, 2 * Math.PI); ctx.fill();
+                ctx.beginPath(); ctx.arc(ex + lookX - 3, ey - 1 + lookY, 2.5, 0, 2 * Math.PI); ctx.fill();
+                ctx.strokeStyle = '#33691e';
+                ctx.lineWidth = 6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(ex + sx * 18, ey - 30);
+                ctx.lineTo(ex - sx * 14, ey - 18);
+                ctx.stroke();
             }
 
             // ほっぺ
             ctx.fillStyle = 'rgba(123, 31, 162, 0.22)';
             for (const sx of [-1, 1]) {
-                ctx.beginPath(); ctx.ellipse(cx + sx * 62, cy + 18, 15, 10, 0, 0, 2 * Math.PI); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(cx + sx * 66, cy + 16, 15, 10, 0, 0, 2 * Math.PI); ctx.fill();
             }
 
-            // 口
+            // 口（大きく開けたいたずら笑い）
+            ctx.fillStyle = '#2e4d16';
             ctx.strokeStyle = '#33691e';
             ctx.lineWidth = 4;
-            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
             ctx.beginPath();
-            ctx.arc(cx, cy + 22, 26, 0.2, Math.PI - 0.2);
+            ctx.arc(cx, cy + 16, 32, 0, Math.PI);
+            ctx.closePath();
+            ctx.fill();
             ctx.stroke();
+            ctx.fillStyle = '#ef5350';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 40, 14, 7, 0, 0, 2 * Math.PI);
+            ctx.fill();
 
             // 時計の針
             const now = new Date();
