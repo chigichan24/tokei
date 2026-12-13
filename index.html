@@ -70,6 +70,10 @@
             background: linear-gradient(135deg, #fff8e1 0%, #ffe0a3 100%);
         }
 
+        body.baker-bg {
+            background: linear-gradient(135deg, #fffdf5 0%, #f3e2c7 100%);
+        }
+
         .tab-container {
             display: flex;
             flex-wrap: wrap;
@@ -215,6 +219,11 @@
             color: white;
         }
 
+        .tab-button.baker {
+            background: linear-gradient(135deg, #f5e6cc 0%, #b98a54 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -277,6 +286,7 @@
         <button class="tab-button carrot" data-color="carrot">🥕</button>
         <button class="tab-button daikon" data-color="daikon">🌱</button>
         <button class="tab-button cheese" data-color="cheese">🐶</button>
+        <button class="tab-button baker" data-color="baker">👨‍🍳</button>
         <button class="tab-button triangle" data-color="triangle">🔺</button>
         <button class="tab-button square" data-color="square">🔲</button>
     </div>
@@ -1996,6 +2006,131 @@
             document.getElementById('timeDisplay').style.color = '#b9772e';
         }
 
+        // パン屋のおじさん（オリジナルデザイン）
+        function drawBakerClock() {
+            const cx = centerX, cy = centerY;
+            const fy = cy + 30;             // 顔の中心（針の軸 = 鼻）
+            const faceR = 118;
+            const skin = '#ffd9b3', skinLine = '#e0a878';
+
+            // コック帽のふくらみ（顔の後ろ）
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#bdbdbd';
+            ctx.lineWidth = 5;
+            for (const [dx, dy, r] of [[-48, -118, 38], [48, -118, 38], [0, -134, 46]]) {
+                ctx.beginPath();
+                ctx.arc(cx + dx, cy + dy, r, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.ellipse(cx, cy - 112, 70, 34, 0, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 耳
+            ctx.fillStyle = skin;
+            ctx.strokeStyle = skinLine;
+            ctx.lineWidth = 5;
+            for (const sx of [-1, 1]) {
+                ctx.beginPath();
+                ctx.arc(cx + sx * 116, fy, 17, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // 顔
+            ctx.beginPath();
+            ctx.arc(cx, fy, faceR, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+
+            // コック帽のバンド
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#bdbdbd';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.roundRect(cx - 74, cy - 114, 148, 34, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // 数字（顔の内側の円周上）
+            const ring = [];
+            for (let i = 0; i < 360; i++) {
+                const a = (i * Math.PI) / 180;
+                ring.push([cx + 94 * Math.sin(a), fy - 94 * Math.cos(a)]);
+            }
+            ctx.font = 'bold 19px Arial';
+            ctx.fillStyle = '#5d4037';
+            drawNumbersOnOutline(ring, cx, fy);
+
+            // 眉毛・目
+            ctx.lineCap = 'round';
+            for (const sx of [-1, 1]) {
+                const ex = cx + sx * 38, ey = fy - 30;
+                ctx.strokeStyle = '#9e9e9e';
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.moveTo(ex - 14, ey - 18);
+                ctx.quadraticCurveTo(ex, ey - 27, ex + 14, ey - 18);
+                ctx.stroke();
+                ctx.fillStyle = '#1a1a1a';
+                ctx.beginPath(); ctx.arc(ex, ey, 7, 0, 2 * Math.PI); ctx.fill();
+                ctx.fillStyle = 'white';
+                ctx.beginPath(); ctx.arc(ex - 2, ey - 3, 2.5, 0, 2 * Math.PI); ctx.fill();
+            }
+
+            // ほっぺ
+            ctx.fillStyle = 'rgba(244, 81, 30, 0.28)';
+            for (const sx of [-1, 1]) {
+                ctx.beginPath(); ctx.ellipse(cx + sx * 66, fy + 8, 16, 11, 0, 0, 2 * Math.PI); ctx.fill();
+            }
+
+            // 口
+            ctx.strokeStyle = '#8d4a2f';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(cx, fy + 30, 18, 0.25, Math.PI - 0.25);
+            ctx.stroke();
+
+            // 口ひげ
+            ctx.fillStyle = '#fafafa';
+            ctx.strokeStyle = '#bdbdbd';
+            ctx.lineWidth = 3;
+            for (const sx of [-1, 1]) {
+                ctx.save();
+                ctx.translate(cx + sx * 24, fy + 24);
+                ctx.rotate(sx * 0.25);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 26, 11, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(cx, fy, ((hours + minutes / 60) * 30 * Math.PI) / 180, 48, 8, '#5d4037');
+            drawHandFrom(cx, fy, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 70, 6, '#a1662f');
+            drawHandFrom(cx, fy, (totalSec * 6 * Math.PI) / 180,                   80, 2, '#e53935');
+
+            // 鼻（針の軸を兼ねる）
+            ctx.fillStyle = '#f4a57c';
+            ctx.strokeStyle = '#d9825a';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(cx, fy, 14, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#a1662f';
+        }
+
         // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
         function triangleVertices(cx, cy, R) {
             const verts = [];
@@ -2187,6 +2322,8 @@
                 drawDaikonClock();
             } else if (currentColor === 'cheese') {
                 drawCheeseClock();
+            } else if (currentColor === 'baker') {
+                drawBakerClock();
             } else if (currentColor === 'triangle') {
                 drawTriangleClock();
             } else if (currentColor === 'square') {
@@ -2213,6 +2350,7 @@
                 body.classList.toggle('strawberry-bg', currentColor === 'strawberry');
                 body.classList.toggle('daikon-bg', currentColor === 'daikon');
                 body.classList.toggle('cheese-bg', currentColor === 'cheese');
+                body.classList.toggle('baker-bg', currentColor === 'baker');
                 body.classList.toggle('carrot-bg', currentColor === 'carrot');
                 body.classList.toggle('kokinchan-bg', currentColor === 'kokinchan');
                 body.classList.toggle('dokinchan-bg', currentColor === 'dokinchan');
