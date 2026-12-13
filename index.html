@@ -90,6 +90,10 @@
             background: linear-gradient(135deg, #fffdf7 0%, #f5e1c0 100%);
         }
 
+        body.germ-bg {
+            background: linear-gradient(135deg, #f3e5f5 0%, #d1c4e9 100%);
+        }
+
         .tab-container {
             display: flex;
             flex-wrap: wrap;
@@ -260,6 +264,11 @@
             color: white;
         }
 
+        .tab-button.germ {
+            background: linear-gradient(135deg, #c5e1a5 0%, #7b1fa2 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -327,6 +336,7 @@
         <button class="tab-button bakery" data-color="bakery">🏭</button>
         <button class="tab-button currypan" data-color="currypan">🍛</button>
         <button class="tab-button shokupan" data-color="shokupan">🥪</button>
+        <button class="tab-button germ" data-color="germ">🦠</button>
         <button class="tab-button triangle" data-color="triangle">🔺</button>
         <button class="tab-button square" data-color="square">🔲</button>
     </div>
@@ -2540,6 +2550,103 @@
             document.getElementById('timeDisplay').style.color = '#a8662a';
         }
 
+        // ばいきん（オリジナルデザイン。繊毛の生えた微生物）
+        function drawGermClock() {
+            const cx = centerX, cy = centerY;
+            const body = '#9ccc65', bodyLine = '#558b2f';
+
+            // 繊毛
+            ctx.strokeStyle = bodyLine;
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 20; i++) {
+                const a = (i * 2 * Math.PI) / 20 + 0.16;
+                ctx.beginPath();
+                ctx.moveTo(cx + 150 * Math.sin(a), cy - 150 * Math.cos(a));
+                ctx.lineTo(cx + 176 * Math.sin(a + 0.06), cy - 176 * Math.cos(a + 0.06));
+                ctx.stroke();
+            }
+
+            // 体（波打つ輪郭）
+            ctx.fillStyle = body;
+            ctx.lineWidth = 6;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            for (let i = 0; i <= 360; i += 2) {
+                const a = (i * Math.PI) / 180;
+                const r = 152 + 7 * Math.sin(a * 10);
+                const x = cx + r * Math.sin(a), y = cy - r * Math.cos(a);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 模様
+            ctx.fillStyle = 'rgba(51, 105, 30, 0.25)';
+            for (const [dx, dy, r] of [[-80, -50, 9], [82, -58, 7], [-66, 70, 8], [74, 60, 10], [0, -84, 6]]) {
+                ctx.beginPath(); ctx.arc(cx + dx, cy + dy, r, 0, 2 * Math.PI); ctx.fill();
+            }
+
+            // 数字（体の内側の円周上）
+            const ring = [];
+            for (let i = 0; i < 360; i++) {
+                const a = (i * Math.PI) / 180;
+                ring.push([cx + 120 * Math.sin(a), cy - 120 * Math.cos(a)]);
+            }
+            ctx.font = 'bold 20px Arial';
+            ctx.fillStyle = '#33691e';
+            drawNumbersOnOutline(ring, cx, cy);
+
+            // 目
+            for (const sx of [-1, 1]) {
+                const ex = cx + sx * 36, ey = cy - 30;
+                ctx.fillStyle = 'white';
+                ctx.strokeStyle = bodyLine;
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(ex, ey, 17, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#1a1a1a';
+                ctx.beginPath(); ctx.arc(ex + sx * 3, ey + 3, 8, 0, 2 * Math.PI); ctx.fill();
+                ctx.fillStyle = 'white';
+                ctx.beginPath(); ctx.arc(ex + sx * 3 - 3, ey, 2.5, 0, 2 * Math.PI); ctx.fill();
+            }
+
+            // ほっぺ
+            ctx.fillStyle = 'rgba(123, 31, 162, 0.22)';
+            for (const sx of [-1, 1]) {
+                ctx.beginPath(); ctx.ellipse(cx + sx * 62, cy + 18, 15, 10, 0, 0, 2 * Math.PI); ctx.fill();
+            }
+
+            // 口
+            ctx.strokeStyle = '#33691e';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(cx, cy + 22, 26, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(cx, cy, ((hours + minutes / 60) * 30 * Math.PI) / 180, 58, 8, '#33691e');
+            drawHandFrom(cx, cy, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 84, 6, '#7b1fa2');
+            drawHandFrom(cx, cy, (totalSec * 6 * Math.PI) / 180,                   98, 2, '#e53935');
+
+            // 中央の点
+            ctx.fillStyle = '#33691e';
+            ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#558b2f';
+        }
+
         // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
         function triangleVertices(cx, cy, R) {
             const verts = [];
@@ -2741,6 +2848,8 @@
                 drawCurryPanClock();
             } else if (currentColor === 'shokupan') {
                 drawShokupanClock();
+            } else if (currentColor === 'germ') {
+                drawGermClock();
             } else if (currentColor === 'triangle') {
                 drawTriangleClock();
             } else if (currentColor === 'square') {
@@ -2772,6 +2881,7 @@
                 body.classList.toggle('bakery-bg', currentColor === 'bakery');
                 body.classList.toggle('currypan-bg', currentColor === 'currypan');
                 body.classList.toggle('shokupan-bg', currentColor === 'shokupan');
+                body.classList.toggle('germ-bg', currentColor === 'germ');
                 body.classList.toggle('carrot-bg', currentColor === 'carrot');
                 body.classList.toggle('kokinchan-bg', currentColor === 'kokinchan');
                 body.classList.toggle('dokinchan-bg', currentColor === 'dokinchan');
