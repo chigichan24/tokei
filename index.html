@@ -74,6 +74,10 @@
             background: linear-gradient(135deg, #fffdf5 0%, #f3e2c7 100%);
         }
 
+        body.bakergirl-bg {
+            background: linear-gradient(135deg, #fff5f7 0%, #f8d5df 100%);
+        }
+
         .tab-container {
             display: flex;
             flex-wrap: wrap;
@@ -224,6 +228,11 @@
             color: white;
         }
 
+        .tab-button.bakergirl {
+            background: linear-gradient(135deg, #f8bbd0 0%, #ad1457 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -287,6 +296,7 @@
         <button class="tab-button daikon" data-color="daikon">🌱</button>
         <button class="tab-button cheese" data-color="cheese">🐶</button>
         <button class="tab-button baker" data-color="baker">👨‍🍳</button>
+        <button class="tab-button bakergirl" data-color="bakergirl">👩‍🍳</button>
         <button class="tab-button triangle" data-color="triangle">🔺</button>
         <button class="tab-button square" data-color="square">🔲</button>
     </div>
@@ -2131,6 +2141,115 @@
             document.getElementById('timeDisplay').style.color = '#a1662f';
         }
 
+        // パン屋のお姉さん（オリジナルデザイン）
+        function drawBakerGirlClock() {
+            const cx = centerX, cy = centerY;
+            const fy = cy + 18;             // 顔の中心（針の軸）
+            const faceR = 122;
+            const hair = '#6d4c41', hairLine = '#4e342e';
+
+            // 結んだ髪（左右）
+            ctx.fillStyle = hair;
+            ctx.strokeStyle = hairLine;
+            ctx.lineWidth = 5;
+            for (const sx of [-1, 1]) {
+                ctx.beginPath();
+                ctx.arc(cx + sx * 132, fy + 46, 28, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // 髪（後ろ）
+            ctx.beginPath();
+            ctx.arc(cx, fy, faceR + 12, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+
+            // 顔
+            ctx.fillStyle = '#ffe4d1';
+            ctx.strokeStyle = '#f4b393';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(cx, fy, faceR, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+
+            // 三角巾
+            const kr = faceR + 14;
+            const a1 = Math.PI * 1.18, a2 = Math.PI * 1.82;
+            const kxl = cx + kr * Math.cos(a1), kyl = fy + kr * Math.sin(a1);
+            ctx.fillStyle = '#f8bbd0';
+            ctx.strokeStyle = '#d81b60';
+            ctx.lineWidth = 5;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.arc(cx, fy, kr, a1, a2);
+            ctx.quadraticCurveTo(cx, fy - 66, kxl, kyl);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 数字（顔の内側の円周上）
+            const ring = [];
+            for (let i = 0; i < 360; i++) {
+                const a = (i * Math.PI) / 180;
+                ring.push([cx + 100 * Math.sin(a), fy - 100 * Math.cos(a)]);
+            }
+            ctx.font = 'bold 20px Arial';
+            ctx.fillStyle = '#880e4f';
+            drawNumbersOnOutline(ring, cx, fy);
+
+            // 目
+            ctx.lineCap = 'round';
+            for (const sx of [-1, 1]) {
+                const ex = cx + sx * 40, ey = fy - 6;
+                ctx.fillStyle = '#3e2723';
+                ctx.beginPath(); ctx.ellipse(ex, ey, 10, 14, 0, 0, 2 * Math.PI); ctx.fill();
+                ctx.fillStyle = 'white';
+                ctx.beginPath(); ctx.arc(ex - 3, ey - 5, 4, 0, 2 * Math.PI); ctx.fill();
+                ctx.strokeStyle = '#3e2723';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(ex + sx * 9, ey - 9);
+                ctx.lineTo(ex + sx * 17, ey - 15);
+                ctx.stroke();
+            }
+
+            // ほっぺ
+            ctx.fillStyle = 'rgba(255, 64, 129, 0.35)';
+            for (const sx of [-1, 1]) {
+                ctx.beginPath(); ctx.ellipse(cx + sx * 68, fy + 26, 18, 12, 0, 0, 2 * Math.PI); ctx.fill();
+            }
+
+            // 口
+            ctx.strokeStyle = '#c2185b';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(cx, fy + 30, 16, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(cx, fy, ((hours + minutes / 60) * 30 * Math.PI) / 180, 52, 8, '#880e4f');
+            drawHandFrom(cx, fy, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 76, 6, '#d81b60');
+            drawHandFrom(cx, fy, (totalSec * 6 * Math.PI) / 180,                   88, 2, '#6d4c41');
+
+            // 中央の点
+            ctx.fillStyle = '#880e4f';
+            ctx.beginPath(); ctx.arc(cx, fy, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#ad1457';
+        }
+
         // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
         function triangleVertices(cx, cy, R) {
             const verts = [];
@@ -2324,6 +2443,8 @@
                 drawCheeseClock();
             } else if (currentColor === 'baker') {
                 drawBakerClock();
+            } else if (currentColor === 'bakergirl') {
+                drawBakerGirlClock();
             } else if (currentColor === 'triangle') {
                 drawTriangleClock();
             } else if (currentColor === 'square') {
@@ -2351,6 +2472,7 @@
                 body.classList.toggle('daikon-bg', currentColor === 'daikon');
                 body.classList.toggle('cheese-bg', currentColor === 'cheese');
                 body.classList.toggle('baker-bg', currentColor === 'baker');
+                body.classList.toggle('bakergirl-bg', currentColor === 'bakergirl');
                 body.classList.toggle('carrot-bg', currentColor === 'carrot');
                 body.classList.toggle('kokinchan-bg', currentColor === 'kokinchan');
                 body.classList.toggle('dokinchan-bg', currentColor === 'dokinchan');
