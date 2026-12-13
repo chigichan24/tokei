@@ -86,6 +86,10 @@
             background: linear-gradient(135deg, #fff8e1 0%, #ffcc80 100%);
         }
 
+        body.shokupan-bg {
+            background: linear-gradient(135deg, #fffdf7 0%, #f5e1c0 100%);
+        }
+
         .tab-container {
             display: flex;
             flex-wrap: wrap;
@@ -251,6 +255,11 @@
             color: white;
         }
 
+        .tab-button.shokupan {
+            background: linear-gradient(135deg, #fff3d6 0%, #c8843c 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -317,6 +326,7 @@
         <button class="tab-button bakergirl" data-color="bakergirl">👩‍🍳</button>
         <button class="tab-button bakery" data-color="bakery">🏭</button>
         <button class="tab-button currypan" data-color="currypan">🍛</button>
+        <button class="tab-button shokupan" data-color="shokupan">🥪</button>
         <button class="tab-button triangle" data-color="triangle">🔺</button>
         <button class="tab-button square" data-color="square">🔲</button>
     </div>
@@ -2462,6 +2472,74 @@
             document.getElementById('timeDisplay').style.color = '#8a4b12';
         }
 
+        function shokupanPath(cx, cy) {
+            ctx.beginPath();
+            ctx.moveTo(cx - 110, cy + 140);
+            ctx.lineTo(cx + 110, cy + 140);
+            ctx.quadraticCurveTo(cx + 125, cy + 140, cx + 125, cy + 125);
+            ctx.lineTo(cx + 118, cy - 50);
+            ctx.bezierCurveTo(cx + 165, cy - 70, cx + 150, cy - 150, cx + 70, cy - 148);
+            ctx.bezierCurveTo(cx + 30, cy - 150, cx + 20, cy - 135, cx, cy - 135);
+            ctx.bezierCurveTo(cx - 20, cy - 135, cx - 30, cy - 150, cx - 70, cy - 148);
+            ctx.bezierCurveTo(cx - 150, cy - 150, cx - 165, cy - 70, cx - 118, cy - 50);
+            ctx.lineTo(cx - 125, cy + 125);
+            ctx.quadraticCurveTo(cx - 125, cy + 140, cx - 110, cy + 140);
+            ctx.closePath();
+        }
+
+        // 食パン（オリジナルデザイン。山型のスライスが文字盤）
+        function drawShokupanClock() {
+            const cx = centerX, cy = centerY;
+            const px = cx, py = cy + 8;     // 針の軸（文字盤の中心）
+
+            // 白い生地と耳
+            ctx.fillStyle = '#fff6e0';
+            shokupanPath(cx, cy);
+            ctx.fill();
+            ctx.strokeStyle = '#c8843c';
+            ctx.lineWidth = 12;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // 気泡
+            ctx.fillStyle = 'rgba(200, 132, 60, 0.18)';
+            for (const [dx, dy, r] of [[-78, -96, 6], [60, -108, 5], [96, -70, 4], [-30, -112, 4],
+                                       [-100, 108, 5], [98, 112, 6], [18, 122, 4], [-52, 118, 3]]) {
+                ctx.beginPath(); ctx.ellipse(cx + dx, cy + dy, r, r * 0.7, 0.4, 0, 2 * Math.PI); ctx.fill();
+            }
+
+            // 数字（円周上に配置）
+            const ring = [];
+            for (let i = 0; i < 360; i++) {
+                const a = (i * Math.PI) / 180;
+                ring.push([px + 88 * Math.sin(a), py - 88 * Math.cos(a)]);
+            }
+            ctx.font = 'bold 20px Arial';
+            ctx.fillStyle = '#7a4a1c';
+            drawNumbersOnOutline(ring, px, py);
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(px, py, ((hours + minutes / 60) * 30 * Math.PI) / 180, 46, 8, '#7a4a1c');
+            drawHandFrom(px, py, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 66, 6, '#c8843c');
+            drawHandFrom(px, py, (totalSec * 6 * Math.PI) / 180,                   76, 2, '#e53935');
+
+            // 中央の点
+            ctx.fillStyle = '#7a4a1c';
+            ctx.beginPath(); ctx.arc(px, py, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#a8662a';
+        }
+
         // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
         function triangleVertices(cx, cy, R) {
             const verts = [];
@@ -2661,6 +2739,8 @@
                 drawBakeryClock();
             } else if (currentColor === 'currypan') {
                 drawCurryPanClock();
+            } else if (currentColor === 'shokupan') {
+                drawShokupanClock();
             } else if (currentColor === 'triangle') {
                 drawTriangleClock();
             } else if (currentColor === 'square') {
@@ -2691,6 +2771,7 @@
                 body.classList.toggle('bakergirl-bg', currentColor === 'bakergirl');
                 body.classList.toggle('bakery-bg', currentColor === 'bakery');
                 body.classList.toggle('currypan-bg', currentColor === 'currypan');
+                body.classList.toggle('shokupan-bg', currentColor === 'shokupan');
                 body.classList.toggle('carrot-bg', currentColor === 'carrot');
                 body.classList.toggle('kokinchan-bg', currentColor === 'kokinchan');
                 body.classList.toggle('dokinchan-bg', currentColor === 'dokinchan');
