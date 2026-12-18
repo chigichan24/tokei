@@ -534,6 +534,7 @@
 
         function drawAnpanClock() {
             const cx = centerX, cy = centerY, r = radius - 10;
+            const t = performance.now() / 1000;   // 動きのための経過秒
 
             // 顔（パン色）
             ctx.fillStyle = '#e8a870';
@@ -553,6 +554,18 @@
             ctx.beginPath();
             ctx.arc(cx, cy - r * 0.6, r * 0.55, Math.PI, 0);
             ctx.fill();
+
+            // ごま（てっぺんに散らす）
+            ctx.fillStyle = '#fff3d0';
+            ctx.strokeStyle = '#b98a54';
+            ctx.lineWidth = 1.5;
+            for (const [dx, dy, rot] of [[-36, -161, 0.5], [-19, -171, -0.3], [0, -166, 0.2],
+                                         [18, -172, 0.6], [35, -162, -0.5], [-8, -179, 0.9], [52, -152, 0.3], [-53, -151, -0.6]]) {
+                ctx.beginPath();
+                ctx.ellipse(cx + dx, cy + dy, 5, 3, rot, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+            }
 
             // 数字（時計インデックス）
             ctx.font = 'bold 20px Arial';
@@ -584,20 +597,22 @@
             ctx.beginPath(); ctx.ellipse(cx - 45, cy - 40, 22, 26, 0, 0, 2 * Math.PI); ctx.fill();
             ctx.beginPath(); ctx.ellipse(cx + 45, cy - 40, 22, 26, 0, 0, 2 * Math.PI); ctx.fill();
 
-            // 目（黒目）
+            // 目（黒目。きょろきょろ動く）
+            const lookX = 6 * Math.sin(t * 1.2), lookY = 4 * Math.cos(t * 0.9);
             ctx.fillStyle = '#1a1a1a';
-            ctx.beginPath(); ctx.arc(cx - 43, cy - 38, 13, 0, 2 * Math.PI); ctx.fill();
-            ctx.beginPath(); ctx.arc(cx + 47, cy - 38, 13, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx - 45 + lookX, cy - 38 + lookY, 13, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 45 + lookX, cy - 38 + lookY, 13, 0, 2 * Math.PI); ctx.fill();
 
             // 目（ハイライト）
             ctx.fillStyle = 'white';
-            ctx.beginPath(); ctx.arc(cx - 48, cy - 43, 4, 0, 2 * Math.PI); ctx.fill();
-            ctx.beginPath(); ctx.arc(cx + 42, cy - 43, 4, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx - 50 + lookX, cy - 43 + lookY, 4, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 40 + lookX, cy - 43 + lookY, 4, 0, 2 * Math.PI); ctx.fill();
 
             // 赤いほっぺ
             ctx.fillStyle = 'rgba(230, 80, 60, 0.75)';
-            ctx.beginPath(); ctx.ellipse(cx - 72, cy + 10, 28, 22, -0.2, 0, 2 * Math.PI); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(cx + 72, cy + 10, 28, 22, 0.2, 0, 2 * Math.PI); ctx.fill();
+            const puff = 1 + 0.07 * Math.sin(t * 3);   // ほっぺがふくらむ
+            ctx.beginPath(); ctx.ellipse(cx - 72, cy + 10, 28 * puff, 22 * puff, -0.2, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + 72, cy + 10, 28 * puff, 22 * puff, 0.2, 0, 2 * Math.PI); ctx.fill();
 
             // 鼻
             ctx.fillStyle = '#c8773a';
