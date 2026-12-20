@@ -102,6 +102,10 @@
             background: linear-gradient(135deg, #fffde7 0%, #dcedc8 100%);
         }
 
+        body.rollpan-bg {
+            background: linear-gradient(135deg, #fff8ec 0%, #f6d9a8 100%);
+        }
+
         .tab-container {
             display: flex;
             flex-wrap: wrap;
@@ -287,6 +291,11 @@
             color: white;
         }
 
+        .tab-button.rollpan {
+            background: linear-gradient(135deg, #f0c173 0%, #a8662a 100%);
+            color: white;
+        }
+
         .tab-button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -357,6 +366,7 @@
         <button class="tab-button germ" data-color="germ">🦠</button>
         <button class="tab-button skull" data-color="skull">💀</button>
         <button class="tab-button melonpan" data-color="melonpan">🍈</button>
+        <button class="tab-button rollpan" data-color="rollpan">🥐</button>
         <button class="tab-button triangle" data-color="triangle">🔺</button>
         <button class="tab-button square" data-color="square">🔲</button>
     </div>
@@ -2874,6 +2884,87 @@
             document.getElementById('timeDisplay').style.color = '#a37c1e';
         }
 
+        // ロールパン（オリジナルデザイン。巻き目のあるバターロールが文字盤）
+        function drawRollPanClock() {
+            const cx = centerX, cy = centerY;
+            const rx = 184, ry = 128;
+
+            // パン本体
+            const grad = ctx.createLinearGradient(cx, cy - ry, cx, cy + ry);
+            grad.addColorStop(0, '#d9913a');
+            grad.addColorStop(1, '#f0c173');
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = '#8f5418';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+
+            // 巻き目
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx - 4, ry - 4, 0, 0, 2 * Math.PI);
+            ctx.clip();
+            ctx.strokeStyle = 'rgba(143, 84, 24, 0.7)';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            for (const x of [-136, -78, 78, 136]) {
+                const bend = x * 0.28;
+                ctx.beginPath();
+                ctx.moveTo(cx + x - bend, cy - ry);
+                ctx.quadraticCurveTo(cx + x + bend, cy, cx + x - bend, cy + ry);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 光沢
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.ellipse(cx - 40, cy - 100, 60, 10, -0.08, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 文字盤
+            ctx.fillStyle = '#fff3d6';
+            ctx.strokeStyle = '#b97a2c';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 96, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+
+            // 数字（円周上に配置）
+            const ring = [];
+            for (let i = 0; i < 360; i++) {
+                const a = (i * Math.PI) / 180;
+                ring.push([cx + 76 * Math.sin(a), cy - 76 * Math.cos(a)]);
+            }
+            ctx.font = 'bold 18px Arial';
+            ctx.fillStyle = '#6b3f10';
+            drawNumbersOnOutline(ring, cx, cy);
+
+            // 時計の針
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ms = now.getMilliseconds();
+            const totalSec = seconds + ms / 1000;
+
+            drawHandFrom(cx, cy, ((hours + minutes / 60) * 30 * Math.PI) / 180, 40, 8, '#6b3f10');
+            drawHandFrom(cx, cy, ((minutes + totalSec / 60) * 6 * Math.PI) / 180, 60, 6, '#b97a2c');
+            drawHandFrom(cx, cy, (totalSec * 6 * Math.PI) / 180,                   68, 2, '#e53935');
+
+            // 中央の点
+            ctx.fillStyle = '#6b3f10';
+            ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 2 * Math.PI); ctx.fill();
+
+            // デジタル表示
+            const ts = `${String(now.getHours()).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+            document.getElementById('timeDisplay').textContent = ts;
+            document.getElementById('timeDisplay').style.color = '#8f5418';
+        }
+
         // 頂点が上を向いた正三角形の頂点（外接円半径 R、中心 (cx, cy)）
         function triangleVertices(cx, cy, R) {
             const verts = [];
@@ -3081,6 +3172,8 @@
                 drawSkullClock();
             } else if (currentColor === 'melonpan') {
                 drawMelonPanClock();
+            } else if (currentColor === 'rollpan') {
+                drawRollPanClock();
             } else if (currentColor === 'triangle') {
                 drawTriangleClock();
             } else if (currentColor === 'square') {
@@ -3115,6 +3208,7 @@
                 body.classList.toggle('germ-bg', currentColor === 'germ');
                 body.classList.toggle('skull-bg', currentColor === 'skull');
                 body.classList.toggle('melonpan-bg', currentColor === 'melonpan');
+                body.classList.toggle('rollpan-bg', currentColor === 'rollpan');
                 body.classList.toggle('carrot-bg', currentColor === 'carrot');
                 body.classList.toggle('kokinchan-bg', currentColor === 'kokinchan');
                 body.classList.toggle('dokinchan-bg', currentColor === 'dokinchan');
